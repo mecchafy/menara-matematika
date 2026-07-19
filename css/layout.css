@@ -1,0 +1,301 @@
+/* ==========================================================================
+   1. GLOBAL RESET & PERTAHANAN ANTI-REFRESH
+   ========================================================================== */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    /* Mematikan efek highlight biru bawaan browser pas tombol di-tap */
+    -webkit-tap-highlight-color: transparent;
+    user-select: none; /* Mencegah teks bisa di-blok/seleksi oleh anak */
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden; /* Mengunci scrollbar layar */
+    /* LAPISAN PERTAHANAN UTAMA: Mematikan efek membal & pull-to-refresh browser */
+    overscroll-behavior: none; 
+    font-family: 'Arial Rounded MT Bold', 'Helvetica Rounded', Arial, sans-serif;
+    background-color: #121214;
+    color: #ffffff;
+}
+
+/* ==========================================================================
+   2. APP CONTAINER (MENGUNCI RASIO LAYAR 9:16)
+   ========================================================================== */
+#app-container {
+    width: 100%;
+    height: 100%;
+    max-width: 480px; /* Batas lebar maksimal di PC/Tablet agar proporsional */
+    margin: 0 auto;
+    position: relative;
+    overflow: hidden;
+    background-color: #1e1e24;
+    box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+}
+
+/* Struktur Halaman/Screen */
+.screen {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 30px 20px;
+    z-index: 1;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* ==========================================================================
+   3. GAMEPLAY LAYOUT (3 ZONA PENTING)
+   ========================================================================== */
+#screen-game {
+    padding: 0; /* Khusus layar game, padding dikontrol oleh zonanya */
+}
+
+/* ZONA ATAS: Tempat Waktu & Skor */
+.zone-top {
+    height: 70px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 20px;
+    padding-top: env(safe-area-inset-top); /* Antisipasi poni HP modern */
+    background: linear-gradient(to bottom, rgba(0,0,0,0.4), rgba(0,0,0,0));
+    z-index: 10;
+}
+
+.hud-item {
+    background: rgba(0, 0, 0, 0.6);
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+    border: 2px solid rgba(255, 255, 255, 0.1);
+}
+
+/* ZONA TENGAH: Area Menara Terbang ke Langit (Fleksibel/Fluid) */
+.zone-middle {
+    flex: 1; /* Mengisi sisa ruang kosong layar secara otomatis */
+    position: relative;
+    overflow: hidden;
+    background-color: #87CEEB; /* Warna langit default sebelum ditimpa tema */
+    transition: background-color 1s ease; /* Transisi smooth saat berubah zona langit */
+}
+
+/* Wrapper Menara dengan Trik Kamera CSS Transform */
+#tower-wrapper {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column-reverse; /* Membuat balok baru numpuk di atas */
+    align-items: center;
+    /* EFEK KAMERA: Transisi halus saat menara tergeser ke bawah */
+    transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1); 
+    transform-origin: bottom center;
+}
+
+.tower-base {
+    width: 80%;
+    height: 20px;
+    background-color: #444;
+    border-radius: 5px 5px 0 0;
+    flex-shrink: 0;
+}
+
+/* ZONA BAWAH: Kotak Soal & Tombol Jawaban (Ukuran Fixed & Empuk) */
+.zone-bottom {
+    height: 240px;
+    background: rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 20px;
+    gap: 15px;
+    z-index: 10;
+    border-top: 2px solid rgba(255, 255, 255, 0.05);
+}
+
+/* ==========================================================================
+   4. UI ELEMEN KOMPONEN (SOAL, TOMBOL, DLL)
+   ========================================================================== */
+/* Kotak Soal */
+.question-box {
+    background: white;
+    color: #222;
+    text-align: center;
+    padding: 15px;
+    border-radius: 15px;
+    box-shadow: 0 6px 0 #ddd;
+}
+
+#text-question {
+    font-size: 2.2rem;
+    font-weight: 900;
+}
+
+/* Container Dua Tombol Besar */
+.answer-options {
+    display: flex;
+    gap: 15px;
+    width: 100%;
+}
+
+/* Tombol Jawaban Raksasa Khusus Jempol Anak */
+.btn-answer {
+    flex: 1;
+    height: 85px;
+    font-size: 2rem;
+    font-weight: 900;
+    border: none;
+    border-radius: 18px;
+    cursor: pointer;
+    background-color: #f0f0f0;
+    color: #222;
+    box-shadow: 0 8px 0 #ccc;
+    transition: all 0.05s ease;
+    /* Mencegah delay 300ms pas di-tap di HP Android */
+    touch-action: manipulation; 
+}
+
+.btn-answer:active {
+    transform: translateY(4px);
+    box-shadow: 0 4px 0 #ccc;
+}
+
+/* ==========================================================================
+   5. UI HALAMAN AWAL & SKOR
+   ========================================================================== */
+.game-title {
+    text-align: center;
+    font-size: 2.8rem;
+    font-weight: 900;
+    margin-top: 40px;
+    line-height: 1.1;
+    background: linear-gradient(to bottom, #fff 40%, #aaa);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+#input-nama {
+    width: 100%;
+    padding: 18px;
+    font-size: 1.2rem;
+    border: 3px solid #444;
+    border-radius: 15px;
+    background: #121214;
+    color: white;
+    text-align: center;
+    font-weight: bold;
+}
+
+#input-nama:focus {
+    outline: none;
+    border-color: #3b82f6;
+}
+
+/* Pilihan Tema */
+.theme-selection {
+    margin: 20px 0;
+}
+
+.section-label {
+    text-align: center;
+    margin-bottom: 12px;
+    font-size: 1.1rem;
+    color: #ccc;
+}
+
+.theme-options {
+    display: flex;
+    gap: 10px;
+}
+
+.btn-theme {
+    flex: 1;
+    padding: 15px 5px;
+    font-size: 1rem;
+    font-weight: bold;
+    background: #2a2a35;
+    color: #aaa;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+.btn-theme.active {
+    background: #3b82f6;
+    color: white;
+    border-color: #60a5fa;
+    box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+}
+
+/* Tombol Aksi Utama (Mulai / Main Lagi) */
+.btn-primary {
+    width: 100%;
+    padding: 20px;
+    font-size: 1.5rem;
+    font-weight: 900;
+    background: #10b981;
+    color: white;
+    border: none;
+    border-radius: 18px;
+    box-shadow: 0 8px 0 #047857;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.btn-primary:active {
+    transform: translateY(4px);
+    box-shadow: 0 4px 0 #047857;
+}
+
+/* Ringkasan Skor Akhir */
+.score-card {
+    background: #2a2a35;
+    border-radius: 20px;
+    padding: 25px;
+    text-align: center;
+    margin: auto 0;
+    border: 2px solid rgba(255, 255, 255, 0.05);
+}
+
+#score-greeting {
+    font-size: 1.5rem;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.score-stat {
+    display: flex;
+    justify-content: space-between;
+    font-size: 1.2rem;
+    margin-bottom: 12px;
+    color: #ccc;
+}
+
+.score-stat strong {
+    color: white;
+    font-size: 1.3rem;
+}
+
+.high-score-box {
+    margin-top: 20px;
+    background: rgba(0,0,0,0.2);
+    padding: 12px;
+    border-radius: 10px;
+    font-weight: bold;
+    color: #fbbf24;
+}

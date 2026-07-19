@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Menara Matematika 🗼</title>
+    
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/themes.css">
+</head>
+<body>
+
+    <div id="app-container">
+
+        <section id="screen-welcome" class="screen">
+            <h1 class="game-title">MENARA<br>MATEMATIKA</h1>
+            
+            <div class="form-group">
+                <input type="text" id="input-nama" placeholder="Tulis namamu di sini... ✏️" maxlength="15" autocomplete="off">
+            </div>
+
+            <div class="theme-selection">
+                <p class="section-label">Pilih Tema Menara: 🎨</p>
+                <div class="theme-options">
+                    <button type="button" class="btn-theme active" data-theme="wood">🪵 Kayu</button>
+                    <button type="button" class="btn-theme" data-theme="donut">🍩 Donat</button>
+                    <button type="button" class="btn-theme" data-theme="future">🚀 Neon</button>
+                </div>
+            </div>
+
+            <button id="btn-start" class="btn-primary">MULAI MAIN! 🎮</button>
+        </section>
+
+        <section id="screen-game" class="screen hidden">
+            
+            <div class="zone-top">
+                <div class="hud-item" id="hud-timer">⏳ 02:00</div>
+                <div class="hud-item" id="hud-score">🗼 0 Balok</div>
+            </div>
+
+            <div class="zone-middle" id="game-background">
+                <div id="tower-wrapper">
+                    <div class="tower-base"></div> </div>
+            </div>
+
+            <div class="zone-bottom">
+                <div class="question-box">
+                    <span id="text-question">12 - 4 = ?</span>
+                </div>
+                <div class="answer-options">
+                    <button type="button" class="btn-answer" id="btn-left">8</button>
+                    <button type="button" class="btn-answer" id="btn-right">6</button>
+                </div>
+            </div>
+
+        </section>
+
+        <section id="screen-score" class="screen hidden">
+            <h2 class="screen-title">Waktu Habis! ⏰</h2>
+            
+            <div class="score-card">
+                <p id="score-greeting">Hebat Banget, Budi! 🎉</p>
+                <div class="score-stat">
+                    <span>Tinggi Menara:</span>
+                    <strong id="final-blocks">0 Balok</strong>
+                </div>
+                <div class="score-stat">
+                    <span>Benar / Salah:</span>
+                    <strong id="final-accuracy">0 / 0</strong>
+                </div>
+                <div class="high-score-box">
+                    🏆 Rekor Terbaikmu: <span id="text-highscore">0</span> Balok
+                </div>
+            </div>
+
+            <button id="btn-restart" class="btn-primary">Main Lagi 🔄</button>
+        </section>
+
+    </div>
+
+    <audio id="audio-bgm" src="assets/audio/bgm-main.mp3" loop></audio>
+    <audio id="audio-correct" src="assets/audio/sfx-benar.mp3"></audio>
+    <audio id="audio-wrong" src="assets/audio/sfx-salah.mp3"></audio>
+    <audio id="audio-gameover" src="assets/audio/sfx-gameover.mp3"></audio>
+
+    <script src="js/storage.js" defer></script>
+    <script src="js/math.js" defer></script>
+    <script src="js/game.js" defer></script>
+</body>
+</html>
